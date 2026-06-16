@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Upload</title>
+</head>
+<body>
+
+    <h2>Upload Image</h2>
+
+    <input type="file" id="imageFile" accept="image/*">
+    <button onclick="uploadImage()">Upload</button>
+
+    <p id="message"></p>
+
+    <img id="preview" width="300" style="display:none;">
+
+    <script>
+        async function uploadImage() {
+            const fileInput = document.getElementById("imageFile");
+
+            if (fileInput.files.length === 0) {
+                alert("Please select an image");
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("image", fileInput.files[0]);
+
+            try {
+                const response = await fetch(
+                    "http://localhost:3000/upload-image",
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                const data = await response.json();
+
+                document.getElementById("message").innerHTML =
+                    data.message;
+
+                if (data.success) {
+                    const img = document.getElementById("preview");
+                    img.src = data.imageUrl;
+                    img.style.display = "block";
+                }
+
+            } catch (error) {
+                document.getElementById("message").innerHTML =
+                    "Upload failed";
+            }
+        }
+    </script>
+
+</body>
+</html>
